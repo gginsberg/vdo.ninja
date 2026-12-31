@@ -1,0 +1,224 @@
+# VDO.Ninja
+
+> VDO.Ninja (formerly OBS.Ninja) brings live camera, microphone and screen feeds into OBS Studio or a browser over WebRTC. Guests can join from a phone or computer without an account or installation.
+
+For one camera, choose **Add your Camera to OBS**, select devices and click **Start**. Paste the generated viewer link into an OBS **Browser Source**. Keep the sending page open. For a screen or window, choose **Remote Screenshare into OBS**.
+
+For multiple guests, choose **Create a Room**. Keep the director link private, send the guest invite to participants and copy a solo link per guest or a scene link into OBS.
+
+### Link templates
+
+Replace STREAM_ID and ROOM_NAME with private, hard-to-guess names. Give each simultaneous publisher a different stream ID. Keep the room name, stream IDs and any password consistent across matching links.
+
+- Publisher sends a feed with `https://vdo.ninja/?push=STREAM_ID`.
+- OBS or a browser receives it with `https://vdo.ninja/?view=STREAM_ID`.
+- The host manages a room at `https://vdo.ninja/?director=ROOM_NAME`.
+- A guest joins at `https://vdo.ninja/?room=ROOM_NAME`.
+- OBS shows all guests by default with `https://vdo.ninja/?room=ROOM_NAME&scene`.
+- For manual selection, open `https://vdo.ninja/?room=ROOM_NAME&scene=1` in OBS and click **Add to Scene 1** on each guest's card.
+
+### Editing a link
+
+Use `?` before the first parameter and `&` between parameters. Encode individual text or URL values, as in `&label=Camera%201`. Preserve existing access settings and check the fragment after `#`, which wins when the same key appears in both places. Check each flag's accepted values before using `=0`.
+
+Match settings to the page that uses them. For example, `?view=STREAM_ID&videobitrate=4000` requests 4000 kbps for that viewer. The sender's limits and available upload still apply. Guest previews, the director monitor and OBS can receive different quality from the same camera.
+
+## Find the right reference
+
+Use a topic page for one question. Search the parameter index by name. For an alias such as `&trb`, search the single-file manual and read the enclosing parameter entry.
+
+- [VDO.Ninja web app](https://vdo.ninja/)
+- [Documentation index with Markdown page URLs](https://docs.vdo.ninja/llms.txt)
+- [URL parameter index with individual Markdown references](https://docs.vdo.ninja/advanced-settings/llms.txt)
+- [Single-file manual with guides, parameters, troubleshooting and API commands](https://vdo.ninja/rawdoc.md)
+- [Documentation in the browser](https://docs.vdo.ninja/)
+- [Web app source](https://github.com/steveseguin/vdo.ninja)
+- [Documentation source](https://github.com/steveseguin/vdo.ninja/tree/gitbook)
+
+## Cameras, screen sharing and permanent links
+
+- [Getting started](https://docs.vdo.ninja/getting-started.md)
+- [Send a camera to OBS](https://docs.vdo.ninja/getting-started/vdo.ninja-basics.md)
+- [Choose and reuse stream IDs](https://docs.vdo.ninja/getting-started/stream-ids.md)
+- [Make reusable guest invites and OBS links](https://docs.vdo.ninja/guides/how-to-get-permanent-links.md)
+- [Share a screen in 1080p](https://docs.vdo.ninja/guides/how-to-screen-share-in-1080p.md)
+- [Capture application audio](https://docs.vdo.ninja/guides/audio.md)
+- [Use OBS Virtual Camera in Zoom, Meet or Teams](https://docs.vdo.ninja/guides/use-vdo.ninja-as-a-webcam-for-google-hangouts-zoom-and-more.md)
+- [How peer connections, signaling and relays work](https://docs.vdo.ninja/readme/how-does-it-work.md)
+
+## Rooms, directors and OBS scenes
+
+- [Host a room and get individual guest feeds](https://docs.vdo.ninja/getting-started/rooms.md)
+- [Group chat and room questions](https://docs.vdo.ninja/guides/how-does-group-chat-work.md)
+- [Select guests with scene, scene=0, numbered scenes or named scenes](https://docs.vdo.ninja/advanced-settings/mixer-scene-parameters/scene.md)
+- [Restore manual selections after a director refresh with scenerestore](https://docs.vdo.ninja/advanced-settings/mixer-scene-parameters/and-scenerestore.md)
+- [Choose between a lobby, queue, hold and join approval](https://docs.vdo.ninja/guides/green-room-and-guest-approval-options.md)
+- [Limit guest-to-guest traffic in large rooms](https://docs.vdo.ninja/guides/large-production-rooms-with-isolated-guest-feeds.md)
+- [Return the finished OBS picture to guests](https://docs.vdo.ninja/guides/let-guests-see-your-obs-scene.md)
+- [Route a program, preview or single source back to guests](https://docs.vdo.ninja/guides/send-an-obs-return-feed-to-guests.md)
+- [Set up mix-minus, room audio and private talk](https://docs.vdo.ninja/guides/room-audio-obs-meshcast-and-private-talk.md)
+- [Build an active speaker layout](https://docs.vdo.ninja/guides/active-speaker-layouts-in-obs.md)
+- [Style guest videos, borders and labels](https://docs.vdo.ninja/guides/guest-video-styling.md)
+- [Run a call-in show](https://docs.vdo.ninja/guides/call-in-show-with-obs.md)
+- [Compare phone call-in providers](https://docs.vdo.ninja/guides/phone-call-in-provider-options.md)
+
+## URL parameters by role
+
+- [Syntax, placement and parameter categories](https://docs.vdo.ninja/advanced-settings.md)
+- [Common options by sender and viewer](https://docs.vdo.ninja/advanced-settings/cheat-sheet-of-basic-parameters.md)
+- [Publish with push](https://docs.vdo.ninja/advanced-settings/setup-parameters/push.md)
+- [Receive one or more streams with view](https://docs.vdo.ninja/advanced-settings/mixer-scene-parameters/view.md)
+- [Join with room](https://docs.vdo.ninja/advanced-settings/setup-parameters/room.md)
+- [Manage guests with director](https://docs.vdo.ninja/advanced-settings/director-parameters/director.md)
+- [Director controls and permissions](https://docs.vdo.ninja/advanced-settings/director-parameters.md)
+- [Scene layouts, slots and solo links](https://docs.vdo.ninja/advanced-settings/mixer-scene-parameters.md)
+- [Stream and room passwords](https://docs.vdo.ninja/advanced-settings/setup-parameters/and-password.md)
+- [Query and fragment precedence](https://docs.vdo.ninja/help/privacy-and-security-details/fragment-url-parameters.md)
+- [Room access and unwanted listeners](https://docs.vdo.ninja/guides/protecting-a-room-from-unwanted-listeners.md)
+- [Sign-in and SSO](https://docs.vdo.ninja/guides/sso-and-signed-in-access.md)
+
+## Video, bitrate and audio
+
+- [Default capture resolution and bitrate by mode](https://docs.vdo.ninja/guides/default-resolution-and-bitrate.md)
+- [Viewer videobitrate, sender outboundvideobitrate and maxvideobitrate](https://docs.vdo.ninja/guides/video-bitrate-for-push-view-links.md)
+- [Shared guest receive budget (totalroombitrate), per-viewer cap (roombitrate) and OBS quality](https://docs.vdo.ninja/guides/video-bitrate-in-rooms.md)
+- [All video bitrate options](https://docs.vdo.ninja/advanced-settings/video-bitrate-parameters.md)
+- [Automatic guest-only room bitrate tiers](https://docs.vdo.ninja/guides/room-only-mobile-bitrate-tiers.md)
+- [Resolution, frame rate and codecs](https://docs.vdo.ninja/advanced-settings/video-parameters.md)
+- [Screen sharing and screensharebitrate](https://docs.vdo.ninja/advanced-settings/screen-share-parameters.md)
+- [Voice processing, stereo and music](https://docs.vdo.ninja/guides/audio-filters.md)
+- [What proaudio changes](https://docs.vdo.ninja/advanced-settings/audio-parameters/and-proaudio.md)
+- [Audio devices, channels, delay and muting](https://docs.vdo.ninja/advanced-settings/audio-parameters.md)
+- [Translate live room audio](https://docs.vdo.ninja/guides/live-audio-translation.md)
+
+## Phones and native apps
+
+- [Use a phone camera in OBS](https://docs.vdo.ninja/getting-started/mobile-phone-camera-into-webcam.md)
+- [Native iOS and Android apps, USB cameras and Android USB webcam output to Windows](https://docs.vdo.ninja/steves-helper-apps/native-mobile-app.md)
+- [Official downloads and platform features](https://docs.vdo.ninja/steves-helper-apps/native-mobile-app-versions.md)
+- [Improve native app quality](https://docs.vdo.ninja/guides/improving-quality-of-the-native-app.md)
+- [Mobile browser options](https://docs.vdo.ninja/advanced-settings/mobile-parameters.md)
+- [Share an iPhone or iPad screen](https://docs.vdo.ninja/guides/screen-share-your-iphone-ipad.md)
+- [Choose a mobile streaming mode](https://docs.vdo.ninja/guides/mobile-app/choose-an-output.md)
+- [Stream sports and events from a phone](https://docs.vdo.ninja/guides/streaming-sports-and-events.md)
+- [Improve stability on a moving connection](https://docs.vdo.ninja/guides/irl-streaming-stability.md)
+- [Compare cellular, Starlink and bonded uplinks](https://docs.vdo.ninja/guides/mobile-uplink-starlink-cellular-bonding.md)
+
+## Recording and captions
+
+- [Choose local, remote or backup recording](https://docs.vdo.ninja/guides/options-to-record-streams.md)
+- [Improve recording consistency](https://docs.vdo.ninja/guides/recording-video-with-consistent-results.md)
+- [Choose recording formats and codecs](https://docs.vdo.ninja/guides/recording-format-options-and-settings.md)
+- [Recording URL parameters](https://docs.vdo.ninja/advanced-settings/recording-parameters.md)
+- [Sync recordings to Google Drive or Dropbox](https://docs.vdo.ninja/guides/cloud-sync-google-drive-and-dropbox.md)
+- [Caption speakers with transcribe and download a room transcript CSV with sessionlogtranscript](https://docs.vdo.ninja/advanced-settings/settings-parameters/transcribe.md#save-a-room-transcript)
+
+## Troubleshooting by symptom
+
+Check the affected link and device first. For support, include the role, browser or app version, OS, symptom and relevant settings. Remove passwords, private IDs, addresses, location and personal labels from shared links and stats.
+
+- [Camera or microphone permission denied](https://docs.vdo.ninja/common-errors-and-known-issues/enable-camera-microphone-permissions.md)
+- [Guest missing from a view link](https://docs.vdo.ninja/common-errors-and-known-issues/view-link-not-showing-guest.md)
+- [Blank or choppy OBS Browser Source](https://docs.vdo.ninja/common-errors-and-known-issues/nothing-shows-up-in-obs-or-it-is-choppy.md)
+- [No audio](https://docs.vdo.ninja/common-errors-and-known-issues/audio-over-vdo.ninja-isnt-working.md)
+- [Echo or feedback](https://docs.vdo.ninja/common-errors-and-known-issues/echo-or-feedback-issues.md)
+- [Music sounds suppressed](https://docs.vdo.ninja/common-errors-and-known-issues/music-sounds-suppressed-or-ducked.md)
+- [Video delay grows over time](https://docs.vdo.ninja/common-errors-and-known-issues/video-lag-grows-over-time.md)
+- [Works on Wi-Fi but fails on cellular](https://docs.vdo.ninja/common-errors-and-known-issues/works-on-wifi-but-not-on-4g.md)
+- [Packet loss and dropouts](https://docs.vdo.ninja/common-errors-and-known-issues/packet-loss.md)
+- [Guest disconnects and recovery](https://docs.vdo.ninja/guides/handling-guest-disconnects-and-connection-recovery.md)
+- [Firewall checklist](https://docs.vdo.ninja/common-errors-and-known-issues/enterprise-firewall-checklist.md)
+- [Browser and operating system issues](https://docs.vdo.ninja/platform-specific-issues.md)
+- [All troubleshooting topics](https://docs.vdo.ninja/common-errors-and-known-issues.md)
+
+## Stats, buffering and unstable connections
+
+- [Open the stats panel](https://docs.vdo.ninja/guides/stats-menu.md)
+- [Read viewer stats for incoming media](https://docs.vdo.ninja/guides/stats-menu/viewer-stats.md)
+- [Read publisher stats for outgoing media](https://docs.vdo.ninja/guides/stats-menu/publisher-stats.md)
+- [Diagnose quality problems using stats](https://docs.vdo.ninja/guides/stats-menu/troubleshooting.md)
+- [Redact a stats dump and interpret it with an AI assistant](https://docs.vdo.ninja/guides/stats-menu/llm-prompt.md)
+- [Choose a low-bandwidth profile](https://docs.vdo.ninja/guides/low-bandwidth-video-and-connection-profiles.md)
+- [Smooth playback with buffer and sync multiple cameras](https://docs.vdo.ninja/guides/smooth-playback-with-a-buffer.md)
+- [Try experimental chunked video on a difficult connection](https://docs.vdo.ninja/guides/try-chunked-video.md)
+- [Chunked WebCodecs options](https://docs.vdo.ninja/advanced-settings/settings-parameters/and-chunked.md)
+- [Packet loss and recovery by transport](https://docs.vdo.ninja/steves-helper-apps/ninja-obs-plugin/packet-loss-recovery-and-resilient-media.md)
+
+## Publishing from OBS and distributing streams
+
+- [Publish from OBS into VDO.Ninja](https://docs.vdo.ninja/guides/publish-from-obs-into-vdo.ninja.md)
+- [Send and receive with the Ninja OBS Plugin](https://docs.vdo.ninja/guides/using-ninja-obs-plugin-with-vdo.ninja.md)
+- [Game Capture, Spout2 and application audio on Windows](https://docs.vdo.ninja/guides/using-game-capture-with-vdo.ninja.md)
+- [Publish from OBS with WHIP](https://docs.vdo.ninja/guides/from-obs-to-vdo.ninja-using-whip.md)
+- [WHIP ingest and WHEP playback](https://docs.vdo.ninja/steves-helper-apps/whip-and-whep-tooling.md)
+- [Distribute a phone feed through Meshcast](https://docs.vdo.ninja/guides/meshcast-setup.md)
+- [Bring RTMP or SRT into OBS with Meshcast](https://docs.vdo.ninja/guides/meshcast-rtmp-srt-to-obs.md)
+- [Stream to several platforms with Meshcast](https://docs.vdo.ninja/guides/multistream-with-meshcast.md)
+- [Publish audio to Icecast or AzuraCast](https://docs.vdo.ninja/steves-helper-apps/icecast-and-azuracast.md)
+
+## Embedding, automation and self-hosting
+
+- [Embed a VDO.Ninja iframe and use postMessage](https://docs.vdo.ninja/guides/iframe-api-documentation.md)
+- [Iframe commands and events](https://docs.vdo.ninja/guides/iframe-api-documentation/iframe-api-basics.md)
+- [Director iframe controls](https://docs.vdo.ninja/guides/iframe-api-documentation/iframe-api-for-directors.md)
+- [Iframe command examples by name](https://github.com/steveseguin/vdo.ninja/tree/gitbook/guides/api-commands)
+- [Interactive iframe playground](https://vdo.ninja/iframe.html)
+- [HTTP and WebSocket remote control](https://docs.vdo.ninja/advanced-settings/api-and-midi-parameters/api.md)
+- [Remote control command reference](https://docs.vdo.ninja/advanced-settings/api-and-midi-parameters/api/api-reference.md)
+- [MIDI and WebHID](https://docs.vdo.ninja/guides/midi-api-and-webhid-support.md)
+- [Browser and Node.js SDK](https://github.com/steveseguin/ninjasdk)
+- [Example applications](https://vdo.ninja/examples/)
+- [Host the static web app](https://raw.githubusercontent.com/steveseguin/vdo.ninja/develop/install.md)
+- [Signaling server](https://github.com/steveseguin/websocket_server)
+- [Configure a TURN relay](https://raw.githubusercontent.com/steveseguin/vdo.ninja/develop/turnserver.md)
+- [TURN and STUN URL parameters](https://docs.vdo.ninja/advanced-settings/turn-and-stun-parameters.md)
+- [Self-host a media distribution server](https://docs.vdo.ninja/guides/deploy-your-own-meshcast-like-service.md)
+- [Local and offline deployments](https://github.com/steveseguin/offline_deployment)
+
+## Application source
+
+- [Browser UI](https://github.com/steveseguin/vdo.ninja/blob/develop/index.html)
+- [Startup and URL parameters](https://github.com/steveseguin/vdo.ninja/blob/develop/main.js)
+- [Media controls and integrations](https://github.com/steveseguin/vdo.ninja/blob/develop/lib.js)
+- [Signaling and peer connections](https://github.com/steveseguin/vdo.ninja/blob/develop/webrtc.js)
+- [Mobile apps](https://github.com/steveseguin/vdon_flutter)
+
+## Versions and support
+
+Check which browser deployment, native app or plugin is in use before applying version-specific instructions.
+
+- [Releases and fixed versions](https://docs.vdo.ninja/releases.md)
+- [Project updates](https://docs.vdo.ninja/updates.md)
+- [FAQ](https://docs.vdo.ninja/faq.md)
+- [Privacy and security](https://docs.vdo.ninja/help/privacy-and-security-details.md)
+- [Support options](https://docs.vdo.ninja/help/where-can-i-get-support.md)
+- [Community Discord](https://discord.vdo.ninja/)
+- [Community Reddit](https://www.reddit.com/r/vdoninja/)
+- [Issue tracker](https://github.com/steveseguin/vdo.ninja/issues)
+
+## Optional
+
+- [Helper apps, plugins and link generators](https://docs.vdo.ninja/steves-helper-apps.md)
+- [Built-in tools and other project links](https://docs.vdo.ninja/important-links.md)
+- [All how-to guides](https://docs.vdo.ninja/guides.md)
+- [Steve Seguin's project repositories](https://github.com/steveseguin?tab=repositories)
+- [Electron Capture](https://github.com/steveseguin/electroncapture)
+- [Game Capture](https://github.com/steveseguin/game-capture)
+- [Ninja OBS Plugin](https://github.com/steveseguin/ninja-obs-plugin)
+- [Raspberry.Ninja for Python and GStreamer](https://github.com/steveseguin/raspberry_ninja)
+- [Ninja VST3 Plugin for DAW audio](https://github.com/steveseguin/Ninja-VST3-Plugin)
+- [VDO Cable for Windows audio routing](https://github.com/steveseguin/vdocable)
+- [NINJAMplus music collaboration](https://github.com/steveseguin/NinjamPlus)
+- [Social Stream Ninja chat and overlays](https://github.com/steveseguin/social_stream)
+- [Social Stream Ninja desktop app](https://github.com/steveseguin/ssn_app)
+- [Caption.Ninja](https://github.com/steveseguin/captionninja)
+- [Caption Local](https://github.com/steveseguin/caption-local)
+- [Comms intercom](https://github.com/steveseguin/comms.cam)
+- [Versus.cam](https://github.com/steveseguin/versus)
+- [WHIP and WHEP tools](https://github.com/steveseguin/whip)
+- [Guided link generator](https://linkgen.vdo.ninja/)
+- [Advanced invite generator](https://invite.vdo.ninja/)
+- [Companion Ninja](https://github.com/steveseguin/Companion-Ninja)
+- [VDO.Ninja Stream Deck plugin](https://github.com/steveseguin/vdo-streamdeck)
+- [VDO.Ninja MCP tools](https://github.com/steveseguin/ninjamcp)
+- [Ninja P2P messaging and file transfer](https://github.com/steveseguin/ninja-p2p)

@@ -1,8 +1,10 @@
 <html>
 	<head>
+	<meta name="description" content="Monospaced stacked chat overlay tuned for big on-screen shoutouts." />
+	<link rel="canonical" href="https://vdo.ninja/examples/chat.html" />
 		<meta charset="utf8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>OBSN Chat Overlay</title>
+		<title>Chat Shout Overlay - VDO.Ninja</title>
 		<style>
 		
 			@font-face {
@@ -146,9 +148,14 @@
 				var span = document.createElement('span');
 				var entry = document.createElement('div');
 				if (type){
-					type = "<i>"+type.replace(/_/g, ' ')+"</i>";
+					var typeElement = document.createElement('i');
+					typeElement.textContent = type.replace(/_/g, ' ');
+					entry.appendChild(typeElement);
+					entry.appendChild(document.createTextNode(" "));
 				}
-				entry.innerHTML = type + data;
+				var message = document.createElement('span');
+				message.textContent = data;
+				entry.appendChild(message);
 				span.appendChild(entry);
 				document.body.prepend(span);
 			}

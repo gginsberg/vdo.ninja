@@ -1,6 +1,8 @@
 <html>
 <head>
-	<title>IFRAME Example</title>
+	<meta name="description" content="Remotely toggle speaker and mic states for a specific stream ID inside an embedded scene." />
+	<link rel="canonical" href="https://vdo.ninja/examples/muteguestiframe.html" />
+	<title>Mute Guest via IFRAME - VDO.Ninja</title>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 	<meta content="text/html;charset=utf-8" http-equiv="Content-Type" />
 	<style>
@@ -58,7 +60,7 @@
 		for (var i=0;i<listOfStreamIDs.length;i++){
 		
 			var button = document.createElement("a");
-			button.innerHTML = "Invite "+listOfStreamIDs[i];
+			button.textContent = "Invite "+listOfStreamIDs[i];
 			button.target = "_blank";
 			button.href = "../?room=teststeve123&password=1234&broadcast&transparent&autostart&nmb&nvb&gain=0&webcam&l=stevetest&push="+listOfStreamIDs[i];
 			iframeContainer.appendChild(button);
@@ -68,7 +70,7 @@
 			///////////////////
 			
 			var button = document.createElement("button");
-			button.innerHTML = "speaker true "+listOfStreamIDs[i];
+			button.textContent = "speaker true "+listOfStreamIDs[i];
 			button.dataset.sid = listOfStreamIDs[i];
 			button.onclick = function(){
 				  
@@ -82,7 +84,7 @@
 			iframeContainer.appendChild(button);
 			
 			var button = document.createElement("button");
-			button.innerHTML = "speaker false "+listOfStreamIDs[i];
+			button.textContent = "speaker false "+listOfStreamIDs[i];
 			button.dataset.sid = listOfStreamIDs[i];
 			button.onclick = function(){
 				  iframe.contentWindow.postMessage({
@@ -97,7 +99,7 @@
 			///////////////////
 			
 			var button = document.createElement("button");
-			button.innerHTML = "display true "+listOfStreamIDs[i];
+			button.textContent = "display true "+listOfStreamIDs[i];
 			button.dataset.sid = listOfStreamIDs[i];
 			button.onclick = function(){
 				  
@@ -111,7 +113,7 @@
 			iframeContainer.appendChild(button);
 			
 			var button = document.createElement("button");
-			button.innerHTML = "display false "+listOfStreamIDs[i];
+			button.textContent = "display false "+listOfStreamIDs[i];
 			button.dataset.sid = listOfStreamIDs[i];
 			button.onclick = function(){
 				  iframe.contentWindow.postMessage({
@@ -126,7 +128,7 @@
 			///////////////////
 			
 			var button = document.createElement("button");
-			button.innerHTML = "MUTE true "+listOfStreamIDs[i];
+			button.textContent = "MUTE true "+listOfStreamIDs[i];
 			button.dataset.sid = listOfStreamIDs[i];
 			button.onclick = function(){
 				  
@@ -140,7 +142,7 @@
 			iframeContainer.appendChild(button);
 			
 			var button = document.createElement("button");
-			button.innerHTML = "UN-MUTE "+listOfStreamIDs[i];
+			button.textContent = "UN-MUTE "+listOfStreamIDs[i];
 			button.dataset.sid = listOfStreamIDs[i];
 			button.onclick = function(){
 				  iframe.contentWindow.postMessage({
@@ -155,7 +157,7 @@
 			///////////////////
 			
 			var button = document.createElement("button");
-			button.innerHTML = "addScene 1 toggle "+listOfStreamIDs[i];
+			button.textContent = "addScene 1 toggle "+listOfStreamIDs[i];
 			button.dataset.sid = listOfStreamIDs[i];
 			button.onclick = function(){
 				  
@@ -169,7 +171,7 @@
 			iframeContainer.appendChild(button);
 			
 			var button = document.createElement("button");
-			button.innerHTML = "Scene 1 toggle "+listOfStreamIDs[i];
+			button.textContent = "Scene 1 toggle "+listOfStreamIDs[i];
 			button.dataset.sid = listOfStreamIDs[i];
 			button.onclick = function(){
 				  iframe.contentWindow.postMessage({
@@ -183,7 +185,7 @@
 			
 			
 			var button = document.createElement("button");
-			button.innerHTML = "add Scene 1"+listOfStreamIDs[i];
+			button.textContent = "add Scene 1"+listOfStreamIDs[i];
 			button.dataset.sid = listOfStreamIDs[i];
 			button.onclick = function(){
 				  
@@ -197,7 +199,7 @@
 			iframeContainer.appendChild(button);
 			
 			var button = document.createElement("button");
-			button.innerHTML = "remove Scene 1"+listOfStreamIDs[i];
+			button.textContent = "remove Scene 1"+listOfStreamIDs[i];
 			button.dataset.sid = listOfStreamIDs[i];
 			button.onclick = function(){
 				  iframe.contentWindow.postMessage({
@@ -213,7 +215,7 @@
 			///////////////////
 			
 			var button = document.createElement("button");
-			button.innerHTML = "MUTE SCENE "+listOfStreamIDs[i];
+			button.textContent = "MUTE SCENE "+listOfStreamIDs[i];
 			button.dataset.sid = listOfStreamIDs[i];
 			button.onclick = function(){
 				  
@@ -227,7 +229,7 @@
 			iframeContainer.appendChild(button);
 			
 			var button = document.createElement("button");
-			button.innerHTML = "un-mute Scene "+listOfStreamIDs[i];
+			button.textContent = "un-mute Scene "+listOfStreamIDs[i];
 			button.dataset.sid = listOfStreamIDs[i];
 			button.onclick = function(){
 				  iframe.contentWindow.postMessage({
@@ -242,7 +244,7 @@
 			///////////////////
 			
 			var button = document.createElement("button");
-			button.innerHTML = "soloChat "+listOfStreamIDs[i];
+			button.textContent = "soloChat "+listOfStreamIDs[i];
 			button.dataset.sid = listOfStreamIDs[i];
 			button.onclick = function(){
 				  
@@ -256,7 +258,7 @@
 			iframeContainer.appendChild(button);
 			
 			var button = document.createElement("button");
-			button.innerHTML = "soloChat off"+listOfStreamIDs[i];
+			button.textContent = "soloChat off"+listOfStreamIDs[i];
 			button.dataset.sid = listOfStreamIDs[i];
 			button.onclick = function(){
 				  iframe.contentWindow.postMessage({
@@ -292,9 +294,13 @@
 			
 			if ("streamIDs" in e.data){
 				var outputWindow = document.createElement("div");
-				outputWindow.innerHTML = "streamID list:<br />";
+				outputWindow.textContent = "streamID list:";
+				var decodedLabel = document.createElement("textarea");
 				for (var key in e.data.streamIDs) {
-					outputWindow.innerHTML += "streamID: " +  key + ", label:"+e.data.streamIDs[key] + "\n";          
+					decodedLabel.innerHTML = String(e.data.streamIDs[key]);
+					var line = document.createElement("div");
+					line.textContent = "streamID: " + key + ", label:" + decodedLabel.value;
+					outputWindow.appendChild(line);
 				}
 				outputWindow.style.border="1px dotted black";
 				iframeContainer.appendChild(outputWindow);

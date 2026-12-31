@@ -17,7 +17,17 @@ function streamSaverFunction(){
   //console.log(ponyfill);
   //console.log(isSecureContext);
   
-  let useBlobFallback = false; // we do not want to use blob recording because it can crash the browser.
+  // Enable blob fallback for iOS/Safari to fix file download issues
+  // Note: This is re-enabled specifically for iOS despite memory concerns
+  // We'll use split recording to mitigate memory issues
+  let useBlobFallback = /constructor/i.test(global.HTMLElement) || !!global.safari || !!global.WebKitPoint;
+  
+  // iOS detection for additional handling
+  const iOS = !!navigator.platform && /iPad|iPhone|iPod/.test(navigator.platform);
+  if (iOS) {
+    useBlobFallback = true; // Force blob fallback for iOS
+    console.log("iOS detected: Enabling blob fallback for recording downloads");
+  }
   
   //console.log(useBlobFallback);
   
@@ -98,7 +108,7 @@ function streamSaverFunction(){
       }
 
       channel.port1.onmessage = evt => {
-		console.log(evt);
+		//console.log(evt);
         // Service worker sent us a link that we should open.
         if (evt.data.download) {
           // Special treatment for popup...
@@ -188,9 +198,13 @@ function streamSaverFunction(){
         if (useBlobFallback) {
           const blob = new Blob(chunks, { type: 'application/octet-stream; charset=utf-8' })
           const link = document.createElement('a')
-          link.href = URL.createObjectURL(blob)
+          const url = URL.createObjectURL(blob)
+          chunks = []
+          link.href = url
           link.download = filename
           link.click()
+          // Allow Safari to consume the download before releasing the saved part.
+          setTimeout(() => URL.revokeObjectURL(url), 60000)
         } else {
           channel.port1.postMessage('end')
         }
@@ -210,10 +224,20 @@ function streamSaverFunction(){
 
   const streamSaver = {
     createWriteStream,
+    isTrustedMessage (event) {
+      if (!event || !mitmTransporter) return false
+      const source = mitmTransporter.isIframe ? mitmTransporter.contentWindow : mitmTransporter.frame
+      if (!source || event.source !== source) return false
+      try {
+        return event.origin === new URL(streamSaver.mitm, global.location.href).origin
+      } catch (error) {
+        return false
+      }
+    },
     WritableStream: global.WritableStream || ponyfill.WritableStream,
     supported: true,
     version: { full: '2.0.7', major: 2, minor: 0, dot: 7 },
-    mitm: './thirdparty/mitm.html?v=3'
+    mitm: './thirdparty/mitm.html?v=4'
   }
   
   //console.log(streamSaver);
@@ -232,6 +256,7 @@ function streamSaverFunction(){
     iframe.loaded = false
     iframe.name = 'iframe'
     iframe.isIframe = true
+	iframe.credentialless = true
     iframe.postMessage = (...args) => iframe.contentWindow.postMessage(...args)
     iframe.addEventListener('load', () => {
       iframe.loaded = true

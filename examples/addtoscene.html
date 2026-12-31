@@ -1,6 +1,8 @@
 <html>
 <head>
-	<title>IFRAME Example</title>
+	<meta name="description" content="Use the IFRAME API to add or remove pre-defined stream IDs from a scene and manage their mic state." />
+	<link rel="canonical" href="https://vdo.ninja/examples/addtoscene.html" />
+	<title>Add to Scene Controller - VDO.Ninja</title>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 	<meta content="text/html;charset=utf-8" http-equiv="Content-Type" />
 	<style>
@@ -62,13 +64,13 @@
 		for (var i=0;i<listOfStreamIDs.length;i++){
 		
 			var button = document.createElement("a");
-			button.innerHTML = "Invite "+listOfStreamIDs[i];
+			button.textContent = "Invite "+listOfStreamIDs[i];
 			button.target = "_blank";
 			button.href = "../?room=teststeve123&password=1234&broadcast&transparent&autostart&nmb&nvb&gain=0&webcam&l=stevetest&push="+listOfStreamIDs[i];
 			iframeContainer.appendChild(button);
 			
 			var button = document.createElement("button");
-			button.innerHTML = "TOGGLE "+listOfStreamIDs[i];
+			button.textContent = "TOGGLE "+listOfStreamIDs[i];
 			button.dataset.sid = listOfStreamIDs[i];
 			button.onclick = function(){
 				  iframe.contentWindow.postMessage({
@@ -111,9 +113,13 @@
 			
 			if ("streamIDs" in e.data){
 				var outputWindow = document.createElement("div");
-				outputWindow.innerHTML = "streamID list:<br />";
+				outputWindow.textContent = "streamID list:";
+				var decodedLabel = document.createElement("textarea");
 				for (var key in e.data.streamIDs) {
-					outputWindow.innerHTML += "streamID: " +  key + ", label:"+e.data.streamIDs[key] + "\n";          
+					decodedLabel.innerHTML = String(e.data.streamIDs[key]);
+					var line = document.createElement("div");
+					line.textContent = "streamID: " + key + ", label:" + decodedLabel.value;
+					outputWindow.appendChild(line);
 				}
 				outputWindow.style.border="1px dotted black";
 				iframeContainer.appendChild(outputWindow);

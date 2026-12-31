@@ -79,117 +79,139 @@ var CodecsHandler = (function() {
 					codecNumber = codecNumber.trim();
 					if (!codecNumber || !codecNumber.length) return;
 					info.videoCodecNumbers.push(codecNumber);
-					info.videoCodecNumbersOriginal = line;
+					// Leave the original line ending outside the replacement.
+					info.videoCodecNumbersOriginal = line.replace(/\r$/, "");
 				});
 			}
 			var LINE = line.toUpperCase();
-			if (LINE.indexOf('VP8/90000') !== -1 && !info.vp8LineNumber) {
+			if (LINE.includes('VP8/90000') && !info.vp8LineNumber) {
 				info.vp8LineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
 			}
-			if (LINE.indexOf('VP9/90000') !== -1 && !info.vp9LineNumber) {
+			if (LINE.includes('VP9/90000') && !info.vp9LineNumber) {
 				info.vp9LineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
 			}
-			if (LINE.indexOf('H264/90000') !== -1 && !info.h264LineNumber) {
+			if (LINE.includes('H264/90000') && !info.h264LineNumber) {
 				info.h264LineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
 			}
-			if (LINE.indexOf('H265/90000') !== -1 && !info.h265LineNumber) {
+			if (LINE.includes('H265/90000') && !info.h265LineNumber) {
 				info.h265LineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
 			}
-			if (LINE.indexOf('AV1X/90000') !== -1 && !info.av1LineNumber) {
+			if (LINE.includes('AV1X/90000') && !info.av1LineNumber) {
 				info.av1LineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
-			} else if (LINE.indexOf('AV1/90000') !== -1 && !info.av1LineNumber) {
+			} else if (LINE.includes('AV1/90000') && !info.av1LineNumber) {
 				info.av1LineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
 			}
-			if (LINE.indexOf('RED/90000') !== -1 && !info.redLineNumber) {
-			    info.redLineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
+			if (LINE.includes('RED/90000') && !info.redLineNumber) {
+				info.redLineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
 			}
-			if (LINE.indexOf('ULPFEC/90000') !== -1 && !info.ulpfecLineNumber) {
-			    info.ulpfecLineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
+			if (LINE.includes('ULPFEC/90000') && !info.ulpfecLineNumber) {
+				info.ulpfecLineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
 			}
 		});
 		return info;
 	}
 	
-	function preferAudioCodec(sdp, codec, useRed=false, useUlpfec=false) {
-		if (codec) {
-			codec = codec.toLowerCase();
-		}
+	function preferAudioCodec(sdp, codec, useRed = false, useUlpfec = false) {
+		codec = codec ? codec.toLowerCase() : null;
 		var info = splitAudioLines(sdp);
 		if (!info.audioCodecNumbers) {
 			return sdp;
 		}
+
 		var preferCodecNumber = '';
 		var errorCorrectionNumbers = [];
+
+		// Set preferred codec number
 		if (codec && info[codec + 'LineNumber']) {
 			preferCodecNumber = info[codec + 'LineNumber'];
 		}
-		if (useRed && info.redPcmLineNumber) {
-			errorCorrectionNumbers.push(info.redPcmLineNumber);
-		}
-		if (useRed && info.redLineNumber && !info.redPcmLineNumber) {
-			errorCorrectionNumbers.push(info.redLineNumber);
+
+		// Handle RED/ULPFEC error correction
+		if (useRed && info.redLineNumber) {
+			if (info.redPcmLineNumber) {
+				errorCorrectionNumbers.push(info.redPcmLineNumber);
+			} else if (info.redLineNumber) {
+				errorCorrectionNumbers.push(info.redLineNumber);
+			}
 		}
 		if (useUlpfec && info.ulpfecLineNumber) {
 			errorCorrectionNumbers.push(info.ulpfecLineNumber);
 		}
-		var newOrder = [preferCodecNumber].concat(errorCorrectionNumbers);
+
+		// Set codec order: preferred codec + error correction + others
+		var newOrder = [];
+		if (preferCodecNumber) {
+			newOrder.push(preferCodecNumber);
+		}
+		errorCorrectionNumbers.forEach(function(codecNumber) {
+			if (!newOrder.includes(codecNumber)) {
+				newOrder.push(codecNumber);
+			}
+		});
 		info.audioCodecNumbers.forEach(function(codecNumber) {
 			if (!newOrder.includes(codecNumber)) {
 				newOrder.push(codecNumber);
 			}
 		});
-		var newLine = info.audioCodecNumbersOriginal.split('SAVPF')[0] + 'SAVPF ' + newOrder.join(' ').trim();
+
+		// Replace SDP line with updated codec order
+		var newLine = info.audioCodecNumbersOriginal.split('SAVPF')[0] + 'SAVPF ' + newOrder.join(' ');
 		sdp = sdp.replace(info.audioCodecNumbersOriginal, newLine);
-		
+
 		return sdp;
 	}
 	
 	function splitAudioLines(sdp) {
-        var info = {};
-        sdp.split('\n').forEach(function(line) {
-            if (line.indexOf('m=audio') === 0) {
-                info.audioCodecNumbers = [];
-                line.split('SAVPF')[1].split(' ').forEach(function(codecNumber) {
-                    codecNumber = codecNumber.trim();
-                    if (!codecNumber || !codecNumber.length) return;
-                    info.audioCodecNumbers.push(codecNumber);
-                    info.audioCodecNumbersOriginal = line;
-                });
-            }
+		var info = {};
+		sdp.split('\n').forEach(function(line) {
+			if (line.indexOf('m=audio') === 0) {
+				info.audioCodecNumbers = [];
+				line.split('SAVPF')[1].split(' ').forEach(function(codecNumber) {
+					codecNumber = codecNumber.trim();
+					if (!codecNumber || !codecNumber.length) return;
+					info.audioCodecNumbers.push(codecNumber);
+					// Leave the original line ending outside the replacement.
+					info.audioCodecNumbersOriginal = line.replace(/\r$/, "");
+				});
+			}
 			var LINE = line.toLowerCase();
-            if (LINE.indexOf('opus/48000') !== -1 && !info.opusLineNumber) {
-                info.opusLineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
-            }
-            if (LINE.indexOf('isac/32000') !== -1 && !info.isacLineNumber) {
-                info.isacLineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
-            }
-            if (LINE.indexOf('g722/8000') !== -1 && !info.g722LineNumber) {
-                info.g722LineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
-            }
-			if (LINE.indexOf('pcmu/8000') !== -1 && !info.pcmuLineNumber) {
-                info.pcmuLineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
-            }
-			if (LINE.indexOf('pcma/8000') !== -1 && !info.pcmaLineNumber) {
-                info.pcmaLineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
-            }
-			if (LINE.indexOf('red/48000') !== -1 && !info.redLineNumber) {
-                info.redLineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
-            }
-			if (LINE.indexOf('ulpfec/48000') !== -1 && !info.ulpfecLineNumber) {
+			if (LINE.includes('opus/48000') && !info.opusLineNumber) {
+				info.opusLineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
+			}
+			if (LINE.includes('isac/32000') && !info.isacLineNumber) {
+				info.isacLineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
+			}
+			if (LINE.includes('g722/8000') && !info.g722LineNumber) {
+				info.g722LineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
+			}
+			if (LINE.includes('pcmu/8000') && !info.pcmuLineNumber) {
+				info.pcmuLineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
+			}
+			if (LINE.includes('pcma/8000') && !info.pcmaLineNumber) {
+				info.pcmaLineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
+			}
+			if (LINE.includes('red/48000') && !info.redLineNumber) {
+				info.redLineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
+			}
+			if (LINE.includes('ulpfec/48000') && !info.ulpfecLineNumber) {
 				info.ulpfecLineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
 			}
-			if (line.indexOf('red/8000') !== -1 && !info.redPcmLineNumber) {
+			if (LINE.includes('red/8000') && !info.redPcmLineNumber) {
 				info.redPcmLineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
 			}
-			if (line.indexOf('ulpfec/8000') !== -1 && !info.ulpfecLineNumber) {
+			if (LINE.includes('ulpfec/8000') && !info.ulpfecLineNumber) {
 				info.ulpfecLineNumber = line.replace('a=rtpmap:', '').split(' ')[0];
 			}
-        });
-        return info;
-    }
+		});
+		return info;
+	}
+	
+	function extractSdp(sdpLine, pattern) {
+		var result = sdpLine.match(pattern);
+		return result && result.length === 2 ? result[1] : null;
+	}
 	
 	function addRedForPcmToSdp(sdp, info, redPcmLine) {
-		// Ensure RED for PCM is not already the first codec
 		if (!info.audioCodecNumbers.includes(redPcmLine)) {
 			var newOrder = info.audioCodecNumbers.filter(codecNumber => codecNumber !== redPcmLine);
 			newOrder.unshift(redPcmLine); // Add RED for PCM at the start
@@ -198,11 +220,7 @@ var CodecsHandler = (function() {
 		}
 		return sdp;
 	}
-    
-    function extractSdp(sdpLine, pattern) {
-        var result = sdpLine.match(pattern);
-        return (result && result.length == 2)? result[1]: null;
-    }
+
 
     function disableNACK(sdp) {
         if (!sdp || typeof sdp !== 'string') {
@@ -401,116 +419,91 @@ var CodecsHandler = (function() {
 		
         return sdp;
     }
+	
+	// The lines [start, end) of the audio section the Opus settings belong to: the first one with
+	// Opus whose mid is not in skipMids. Returns null if there is no such section.
+	function findOpusSection(sdpLines, skipMids) {
+		var start = -1;
+		for (var i = 0; i <= sdpLines.length; i++) {
+			if (i === sdpLines.length || sdpLines[i].indexOf('m=') === 0) {
+				if (start !== -1) {
+					var midIndex = findLineInRange(sdpLines, start, i, 'a=mid:');
+					var mid = midIndex !== null ? sdpLines[midIndex].substring(6).trim() : null;
+					if (skipMids.indexOf(mid) === -1 && findLineInRange(sdpLines, start, i, 'a=rtpmap', 'opus/48000') !== null) {
+						return [start, i];
+					}
+				}
+				start = (i < sdpLines.length && sdpLines[i].indexOf('m=audio') === 0) ? i : -1;
+			}
+		}
+		return null;
+	}
 
-    function setOpusAttributes(sdp, params, debug=false) { 
-        params = params || {};
+	function processOpus(sdpLines, opusPayload, opusIndex, codecType, params, debug, startLine, endLine){
+		// Audio sections share one payload type, so look for the fmtp line inside the chosen section.
+		var opusFmtpLineIndex = findLineInRange(sdpLines, startLine || 0, endLine === undefined ? -1 : endLine, 'a=fmtp:' + opusPayload.toString());
+		if (opusFmtpLineIndex === null) {
+			return sdpLines;
+		}
 
-        var sdpLines = sdp.split('\r\n');
-
-        var opusIndex = findLine(sdpLines, 'a=rtpmap', 'opus/48000');
-        var opusPayload;
-        if (opusIndex) {
-            opusPayload = getCodecPayloadType(sdpLines[opusIndex]);
-        }
-
-        if (!opusPayload) {
-            return sdp;
-        }
-
-        var opusFmtpLineIndex = findLine(sdpLines, 'a=fmtp:' + opusPayload.toString());
-        if (opusFmtpLineIndex === null) {
-            return sdp;
-        }
-
-        var appendOpusNext = '';
+		var appendOpusNext = '';
 		
 		// Please see https://tools.ietf.org/html/rfc7587 for more details on OPUS settings
 		
-	
 		if (typeof params.minptime != 'undefined') {  // max packet size in milliseconds
 			if (params.minptime != false) {
 				appendOpusNext += ';minptime:' + params.minptime; // 3, 5, 10, 20, 40, 60 and the default is 120. (20 is minimum recommended for webrtc)
 			}
-        }
+		}
 		
 		if (typeof params.maxptime != 'undefined') {  // max packet size in milliseconds
 			if (params.maxptime != false) {
 				appendOpusNext += ';maxptime:' + params.maxptime; // 3, 5, 10, 20, 40, 60 and the default is 120. (20 is minimum recommended for webrtc)
 			}
-        }
+		}
 		
 		if (typeof params.ptime != 'undefined') {  // packet size; webrtc doesn't support less than 10 or 20 I think.
 			if (params.ptime != false) {
 				appendOpusNext += ';ptime:' + params.ptime; 
 			}
-        }
-		
-		if (typeof params.stereo != 'undefined'){
-			if (params.stereo==0){  // &stereo=0
-				sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex].replace(";stereo=1", "");
-				sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex].replace(";sprop-stereo=1", "");
-				sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex].replace(";stereo=0", "");
-				sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex].replace(";sprop-stereo=0", "");
-				
-				if (sdpLines[opusFmtpLineIndex].split(";stereo=0").length==1){
-					appendOpusNext += ';stereo=0';  // defaults to 0
-				}
-				if (sdpLines[opusFmtpLineIndex].split(";sprop-stereo=0").length==1){
-					appendOpusNext += ';sprop-stereo=0';  // defaults to 0
-				}
-			} else if (params.stereo==1){ // &stereo=1
-				sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex].replace(";stereo=1", "");
-				sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex].replace(";sprop-stereo=1", "");
-				sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex].replace(";stereo=0", "");
-				sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex].replace(";sprop-stereo=0", "");
-				
-				if (sdpLines[opusFmtpLineIndex].split(";stereo=1").length==1){
-					appendOpusNext += ';stereo=1'; // defaults to 0
-				}
-				if (sdpLines[opusFmtpLineIndex].split(";sprop-stereo=1").length==1){
-					appendOpusNext += ';sprop-stereo=1'; // defaults to 0
-				}
-			} else if (params.stereo==2){ // &stereo=4
-				sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex].replace(";stereo=1", "");
-				sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex].replace(";sprop-stereo=1", "");
-				sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex].replace(";stereo=0", "");
-				sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex].replace(";sprop-stereo=0", "");
-				
-				sdpLines[opusIndex] = sdpLines[opusIndex].replace("opus/48000/2", "multiopus/48000/6");
-				if (sdpLines[opusFmtpLineIndex].split(";channel_mapping=0,4,1,2,3,5;num_streams=4;coupled_streams=2").length==1){
-					appendOpusNext += ';channel_mapping=0,4,1,2,3,5;num_streams=4;coupled_streams=2';  // Multi-channel 5.1 audio
-				}
-			} else if (params.stereo==3){ // &stereo=8
-				sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex].replace(";stereo=1", "");
-				sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex].replace(";sprop-stereo=1", "");
-				sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex].replace(";stereo=0", "");
-				sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex].replace(";sprop-stereo=0", "");
-			
-				sdpLines[opusIndex] = sdpLines[opusIndex].replace("opus/48000/2", "multiopus/48000/8");
-				if (sdpLines[opusFmtpLineIndex].split(";channel_mapping=0,6,1,2,3,4,5,7;num_streams=5;coupled_streams=3").length==1){
-					appendOpusNext += ';channel_mapping=0,6,1,2,3,4,5,7;num_streams=5;coupled_streams=3';  // Multi-channel 5.1 audio
-				}
-			}
-			
 		}
 		
-        if (typeof params.maxaveragebitrate != 'undefined') {
+		if (typeof params.stereo != 'undefined'){
+			// Remove existing stereo settings
+			sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex]
+				.replace(/;stereo=[01]/g, '')
+				.replace(/;sprop-stereo=[01]/g, '');
+
+			if (params.stereo == 1){
+				appendOpusNext += ';stereo=1;sprop-stereo=1';
+			} else if (params.stereo == 0){
+				appendOpusNext += ';stereo=0;sprop-stereo=0';
+			} else if (params.stereo == 2 && codecType === 'OPUS'){
+				sdpLines[opusIndex] = sdpLines[opusIndex].replace("opus/48000/2", "multiopus/48000/6");
+				appendOpusNext += ';channel_mapping=0,4,1,2,3,5;num_streams=4;coupled_streams=2';
+			} else if (params.stereo == 3 && codecType === 'OPUS'){
+				sdpLines[opusIndex] = sdpLines[opusIndex].replace("opus/48000/2", "multiopus/48000/8");
+				appendOpusNext += ';channel_mapping=0,6,1,2,3,4,5,7;num_streams=5;coupled_streams=4';
+			}
+		}
+		
+		if (typeof params.maxaveragebitrate != 'undefined') {
 			if (sdpLines[opusFmtpLineIndex].split("maxaveragebitrate=").length==1){
 				appendOpusNext += ';maxaveragebitrate=' + params.maxaveragebitrate; // default 32000? (kbps)
 			}
-        }
+		}
 
-        if (typeof params.maxplaybackrate != 'undefined') {
+		if (typeof params.maxplaybackrate != 'undefined') {
 			if (sdpLines[opusFmtpLineIndex].split("maxplaybackrate=").length==1){
 				appendOpusNext += ';maxplaybackrate=' + params.maxplaybackrate; // Default should be 48000 (hz) , 8000 to 48000 are valid options
 			}
-        }
+		}
 
-        if (typeof params.cbr != 'undefined') {
+		if (typeof params.cbr != 'undefined') {
 			if (sdpLines[opusFmtpLineIndex].split("cbr=").length==1){
 				appendOpusNext += ';cbr=' + params.cbr; // default is 0 (vbr)
 			}
-        }
+		}
 		
 		if (typeof params.dtx != 'undefined') {
 			if (params.dtx){
@@ -518,25 +511,62 @@ var CodecsHandler = (function() {
 					appendOpusNext += ';usedtx=1';
 				}
 			}
-        }
+		}
 
-        if (typeof params.useinbandfec != 'undefined') {  // useful for handling packet loss
+		if (typeof params.useinbandfec != 'undefined') {  // useful for handling packet loss
 			if (sdpLines[opusFmtpLineIndex].split("useinbandfec=").length==1){
 				appendOpusNext += ';useinbandfec=' + params.useinbandfec;  // Defaults to 0
 			} else {
 				sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex].replace("useinbandfec="+(params.useinbandfec ? 0 : 1), "useinbandfec="+params.useinbandfec);
 			}
-        }
+		}
 
-        sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex].concat(appendOpusNext);
-		
+		if (appendOpusNext) {
+			sdpLines[opusFmtpLineIndex] = sdpLines[opusFmtpLineIndex] + appendOpusNext;
+		}
+
 		if (debug){
-			console.log("Adding to SDP (audio): "+appendOpusNext+" --> Result: "+sdpLines[opusFmtpLineIndex]);
+			console.log("Adding to SDP (" + codecType + "): "+appendOpusNext+" --> Result: "+sdpLines[opusFmtpLineIndex]);
+		}
+		return sdpLines;
+	}
+
+	function setOpusAttributes(sdp, params, debug=false, skipMids=false) { 
+		params = params || {};
+
+		var sdpLines = sdp.split('\r\n');
+
+		var opusIndex = findLine(sdpLines, 'a=rtpmap', 'opus/48000');
+		var opusPayload;
+		if (opusIndex) {
+			opusPayload = getCodecPayloadType(sdpLines[opusIndex]);
+		}
+
+		if (!opusPayload) {
+			return sdp;
+		}
+
+		if (opusPayload){
+			if (debug) console.log("Processing OPUS codec");
+			sdpLines = processOpus(sdpLines, opusPayload, opusIndex, "OPUS", params, debug);
+		}
+
+		// A connection that also carries screen-share audio has more than one audio section, and
+		// the first one may be the screen share's. skipMids names the screen-share sections, so
+		// the mic's own section gets these settings too, whichever was added first.
+		if (skipMids && skipMids.length) {
+			var section = findOpusSection(sdpLines, skipMids);
+			if (section && (opusIndex < section[0] || opusIndex >= section[1])) {
+				var micOpusIndex = findLineInRange(sdpLines, section[0], section[1], 'a=rtpmap', 'opus/48000');
+				var micOpusPayload = getCodecPayloadType(sdpLines[micOpusIndex]);
+				if (micOpusPayload) {
+					sdpLines = processOpus(sdpLines, micOpusPayload, micOpusIndex, "OPUS", params, debug, section[0], section[1]);
+				}
+			}
 		}
 		
-        sdp = sdpLines.join('\r\n');
-        return sdp;
-    }
+		return sdpLines.join('\r\n');
+	}
 	
 	
 	function getOpusBitrate(sdp) { 
@@ -637,9 +667,41 @@ var CodecsHandler = (function() {
 		modifiedSDP = modifiedSDP.replace("a=rtpmap:106 CN/32000\r\n", "").replace("a=rtpmap:105 CN/16000\r\n", "").replace("a=rtpmap:13 CN/8000\r\n", "").replace(" 106 105 13", "");
 		return modifiedSDP;
 	}
-
+	
+	function modifySdp(sdp, disableAudio = false, disableVideo = false) {
+		if (!sdp || typeof sdp !== "string") {
+			throw "Invalid arguments.";
+		}
+		let disabledSection = false;
+		const rejectedMids = [];
+		const modifiedLines = sdp.split(/\r?\n/).map(line => {
+			if (line.startsWith("m=")) {
+				const parts = line.split(" ");
+				disabledSection = (parts[0] === "m=audio" && disableAudio) || (parts[0] === "m=video" && disableVideo);
+				if (disabledSection) {
+					// Reject the section without changing the offer's media order or count.
+					parts[1] = "0";
+					return parts.join(" ");
+				}
+			} else if (disabledSection && line.startsWith("a=mid:")) {
+				rejectedMids.push(line.substring(6).trim());
+			}
+			return line;
+		}).map(line => {
+			if (line.startsWith("a=group:BUNDLE ")) {
+				const parts = line.trim().split(/\s+/);
+				const mids = parts.slice(1).filter(mid => rejectedMids.indexOf(mid) === -1);
+				return mids.length ? parts[0] + " " + mids.join(" ") : "";
+			}
+			return line;
+		});
+		if (modifiedLines[modifiedLines.length - 1] !== "") modifiedLines.push("");
+		return modifiedLines.join("\r\n");
+	}
 	
     return {
+		modifySdp: modifySdp,
+		
         disableNACK: disableNACK,
 		
 		disablePLI: disablePLI,
@@ -657,8 +719,8 @@ var CodecsHandler = (function() {
         setVideoBitrates: function(sdp, params, codec) {
             return setVideoBitrates(sdp, params, codec);
         },
-        setOpusAttributes: function(sdp, params, debug=false) {
-            return setOpusAttributes(sdp, params, debug);
+        setOpusAttributes: function(sdp, params, debug=false, skipMids=false) {
+            return setOpusAttributes(sdp, params, debug, skipMids);
         },
 		
 		getOpusBitrate: function(sdp){
@@ -670,4 +732,3 @@ var CodecsHandler = (function() {
 		preferAudioCodec: preferAudioCodec
     };
 })();
-

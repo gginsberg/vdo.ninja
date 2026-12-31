@@ -1,0 +1,8 @@
+{
+  "description": "Known translation-key gaps. ci-checkTranslationKeys.js fails only on missing keys not listed here.",
+  "sourceFiles": [
+    "index.html",
+    "main.js"
+  ],
+  "missing": {}
+}
